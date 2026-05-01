@@ -1,0 +1,34 @@
+echo "# Binaries
+*.exe
+*.exe~
+*.dll
+*.so
+*.dylib
+inventory-app
+
+# Environment
+.env
+.env.local
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+
+# Database
+*.db
+*.sqlite3
+
+# Test files
+*.test
+*.out
+coverage.txt
+" > .gitignore

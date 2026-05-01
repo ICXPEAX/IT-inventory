@@ -1,0 +1,224 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+
+@import "tailwindcss";
+@plugin "@tailwindcss/forms";
+
+@theme {
+  /* Brand (indigo) */
+  /* IMPORTANT: these variables must be valid CSS colors because we use
+     `background-color: var(--color-primary-600)` in compiled CSS. */
+  --color-primary-50: #eef2ff;
+  --color-primary-500: #6366f1;
+  --color-primary-600: #4f46e5;
+  --color-primary-700: #4338ca;
+
+  /* Card shadows */
+  --shadow-card: 0 1px 2px 0 rgb(0 0 0 / 0.05), 0 1px 3px 0 rgb(0 0 0 / 0.1);
+  --shadow-card-hover: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+}
+
+@layer base {
+  /* Fallback: ensure custom primary colors exist at runtime.
+     Without these vars, classes like bg-primary-600 become transparent,
+     and white text on white background makes buttons “invisible”. */
+  :root {
+    --color-primary-50: #eef2ff;
+    --color-primary-500: #6366f1;
+    --color-primary-600: #4f46e5;
+    --color-primary-700: #4338ca;
+  }
+
+  body {
+    @apply bg-gray-50 text-gray-900 font-sans antialiased;
+    margin: 0;
+  }
+  
+  h1 {
+    @apply text-3xl font-bold text-gray-800;
+  }
+  
+  h2 {
+    @apply text-2xl font-semibold text-gray-800;
+  }
+  
+  h3 {
+    @apply text-xl font-semibold text-gray-800;
+  }
+}
+
+@layer components {
+  /* Buttons */
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg font-medium transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed focus:outline-none focus:ring-2 focus:ring-offset-2;
+  }
+  
+  .btn-primary {
+    @apply bg-primary-600 text-white hover:bg-primary-700 focus:ring-primary-500;
+  }
+  
+  .btn-secondary {
+    @apply bg-gray-600 text-white hover:bg-gray-700 focus:ring-gray-500;
+  }
+  
+  .btn-danger {
+    @apply bg-red-500 text-white hover:bg-red-600 focus:ring-red-500;
+  }
+  
+  .btn-outline {
+    @apply border border-gray-300 bg-white text-gray-700 hover:bg-gray-50 focus:ring-gray-500;
+  }
+  
+  .btn-ghost {
+    @apply text-gray-600 hover:bg-gray-100 hover:text-gray-900;
+  }
+  
+  .btn-link {
+    @apply text-primary-600 hover:text-primary-700 hover:underline px-0;
+  }
+  
+  /* Cards */
+  .card {
+    @apply bg-white rounded-lg shadow-card p-6 transition-shadow duration-200 hover:shadow-card-hover;
+  }
+  
+  .card-header {
+    @apply flex justify-between items-center mb-4 pb-4 border-b border-gray-200;
+  }
+  
+  /* Forms */
+  .form-group {
+    @apply mb-5;
+  }
+  
+  .form-label {
+    @apply block mb-2 text-sm font-medium text-gray-700;
+  }
+  
+  .form-input {
+    @apply w-full px-3 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500 transition-colors;
+  }
+  
+  .form-select {
+    @apply w-full px-3 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500 bg-white;
+  }
+  
+  .form-textarea {
+    @apply w-full px-3 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500 resize-none;
+  }
+  
+  .form-error {
+    @apply mt-1.5 text-sm text-red-500;
+  }
+  
+  .error-message {
+    @apply p-3 bg-red-50 text-red-600 rounded-lg text-sm border border-red-200;
+  }
+  
+  /* Status badges */
+  .status-badge {
+    @apply inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium;
+  }
+  
+  .status-new {
+    @apply bg-yellow-100 text-yellow-800;
+  }
+  
+  .status-progress {
+    @apply bg-blue-100 text-blue-800;
+  }
+  
+  .status-completed {
+    @apply bg-green-100 text-green-800;
+  }
+  
+  /* Loading spinner */
+  .loading-spinner {
+    @apply animate-spin rounded-full border-2 border-gray-200 border-t-primary-600;
+  }
+  
+  /* Modal */
+  .modal-overlay {
+    @apply fixed inset-0 bg-black/50 flex items-center justify-center z-50;
+    animation: fade-in 140ms ease-out both;
+  }
+  
+  .modal {
+    @apply bg-white rounded-lg shadow-xl max-w-lg w-full max-h-[90vh] overflow-y-auto;
+    animation: slide-in 160ms ease-out both;
+  }
+  
+  .modal-header {
+    @apply flex justify-between items-center p-5 border-b border-gray-200;
+  }
+  
+  .modal-body {
+    @apply p-5;
+  }
+  
+  .modal-close {
+    @apply text-gray-400 hover:text-gray-600 text-2xl leading-none;
+  }
+  
+  /* Stat cards */
+  .stat-card {
+    @apply bg-white rounded-lg shadow-card p-6 flex items-center gap-4 transition-all hover:shadow-card-hover hover:-translate-y-0.5;
+  }
+  
+  .stat-icon {
+    @apply w-12 h-12 flex items-center justify-center rounded-full text-xl;
+  }
+  
+  /* Empty state */
+  .empty-state {
+    @apply text-center py-12;
+  }
+  
+  .empty-icon {
+    @apply text-5xl text-gray-400 mx-auto mb-4;
+  }
+  
+  /* Tables */
+  .table-container {
+    @apply overflow-x-auto;
+  }
+  
+  .table {
+    @apply w-full;
+  }
+  
+  .table th {
+    @apply text-left py-3 px-4 text-sm font-medium text-gray-600 border-b border-gray-200;
+  }
+  
+  .table td {
+    @apply py-3 px-4 text-sm text-gray-900 border-b border-gray-100;
+  }
+  
+  .table tbody tr:hover {
+    @apply bg-gray-50;
+  }
+}
+
+@layer utilities {
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+
+  @keyframes slide-in {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  /* Intentionally left blank for future custom utilities */
+}

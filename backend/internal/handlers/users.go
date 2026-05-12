@@ -1,9 +1,10 @@
 package handlers
 
 import (
+	"errors"
 	"net/http"
 	"strconv"
-	"errors"
+	"strings"
 
 	"inventory-app/internal/database"
 	"inventory-app/internal/models"
@@ -33,6 +34,15 @@ func GetAllUsers(c *gin.Context) {
 			return
 		}
 		query = query.Where("login ILIKE ?", "%"+search+"%")
+	}
+
+	if roleFilter := strings.TrimSpace(c.Query("role")); roleFilter != "" {
+		validRoles := map[string]bool{"User": true, "Admin": true, "Technician": true}
+		if !validRoles[roleFilter] {
+			c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid role filter"})
+			return
+		}
+		query = query.Where("role = ?", roleFilter)
 	}
 
 	var total int64

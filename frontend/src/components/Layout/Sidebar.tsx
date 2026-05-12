@@ -4,7 +4,6 @@ import { useAuth } from '../../contexts/AuthContext'
 import {
   FiHome,
   FiFileText,
-  FiPlusCircle,
   FiMonitor,
   FiUsers,
   FiPackage,
@@ -21,7 +20,6 @@ export function getSidebarLinks(isStaff: boolean): SidebarLink[] {
   const userLinks: SidebarLink[] = [
     { to: '/dashboard', icon: FiHome, label: 'Главная' },
     { to: '/my-tickets', icon: FiFileText, label: 'Мои заявки' },
-    { to: '/create-ticket', icon: FiPlusCircle, label: 'Создать заявку' },
     { to: '/my-hardware', icon: FiMonitor, label: 'Мой компьютер' },
   ]
 

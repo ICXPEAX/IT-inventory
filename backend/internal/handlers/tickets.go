@@ -1,6 +1,7 @@
 package handlers
 
 import (
+	"errors"
 	"net/http"
 	"strconv"
 	"time"
@@ -9,6 +10,7 @@ import (
 	"inventory-app/internal/models"
 
 	"github.com/gin-gonic/gin"
+	"gorm.io/gorm"
 )
 
 // GetMyTickets - получить свои заявки (все роли)
@@ -16,7 +18,7 @@ func GetMyTickets(c *gin.Context) {
 	userID, _ := c.Get("userID")
 
 	var tickets []models.Ticket
-	database.DB.Preload("Hardware").Preload("User").
+	database.DB.Preload("Hardware").Preload("User").Preload("AssignedTechnician").
 		Where("user_id = ?", userID).
 		Order("created_at DESC").
 		Find(&tickets)
@@ -39,7 +41,7 @@ func GetAllTickets(c *gin.Context) {
 	offset := (page - 1) * limit
 
 	query := database.DB.Model(&models.Ticket{}).
-		Preload("User").Preload("Hardware")
+		Preload("User").Preload("Hardware").Preload("AssignedTechnician")
 
 	if status != "" {
 		query = query.Where("status = ?", status)
@@ -73,7 +75,7 @@ func GetTicketByID(c *gin.Context) {
 	id := c.Param("id")
 
 	var ticket models.Ticket
-	if err := database.DB.Preload("User").Preload("Hardware").
+	if err := database.DB.Preload("User").Preload("Hardware").Preload("AssignedTechnician").
 		First(&ticket, id).Error; err != nil {
 		c.JSON(http.StatusNotFound, gin.H{"error": "Ticket not found"})
 		return
@@ -120,7 +122,7 @@ func CreateTicket(c *gin.Context) {
 	}
 
 	database.DB.Create(&ticket)
-	database.DB.Preload("User").Preload("Hardware").First(&ticket, ticket.ID)
+	database.DB.Preload("User").Preload("Hardware").Preload("AssignedTechnician").First(&ticket, ticket.ID)
 
 	c.JSON(http.StatusCreated, ticket)
 }
@@ -160,7 +162,138 @@ func UpdateTicket(c *gin.Context) {
 	ticket.UpdatedAt = time.Now()
 	database.DB.Save(&ticket)
 
+	database.DB.Preload("User").Preload("Hardware").Preload("AssignedTechnician").First(&ticket, ticket.ID)
 	c.JSON(http.StatusOK, ticket)
+}
+
+// AssignTicketTechnician — закрепить заявку за техником (только Admin, не более одной активной заявки на техника).
+func AssignTicketTechnician(c *gin.Context) {
+	ticketID := c.Param("id")
+
+	var ticket models.Ticket
+	if err := database.DB.First(&ticket, ticketID).Error; err != nil {
+		c.JSON(http.StatusNotFound, gin.H{"error": "Заявка не найдена"})
+		return
+	}
+
+	var input struct {
+		TechnicianID *uint `json:"technician_id"`
+	}
+	if err := c.ShouldBindJSON(&input); err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return
+	}
+
+	if input.TechnicianID == nil {
+		ticket.AssignedTechnicianID = nil
+		ticket.UpdatedAt = time.Now()
+		database.DB.Save(&ticket)
+		database.DB.Preload("User").Preload("Hardware").Preload("AssignedTechnician").First(&ticket, ticket.ID)
+		c.JSON(http.StatusOK, ticket)
+		return
+	}
+
+	var tech models.User
+	if err := database.DB.First(&tech, *input.TechnicianID).Error; err != nil {
+		c.JSON(http.StatusNotFound, gin.H{"error": "Пользователь не найден"})
+		return
+	}
+	if tech.Role != "Technician" {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "Закреплять заявку можно только за пользователя с ролью Technician"})
+		return
+	}
+
+	var other int64
+	database.DB.Model(&models.Ticket{}).
+		Where("assigned_technician_id = ? AND id <> ?", *input.TechnicianID, ticket.ID).
+		Count(&other)
+	if other > 0 {
+		c.JSON(http.StatusConflict, gin.H{"error": "У этого техника уже закреплена другая заявка"})
+		return
+	}
+
+	ticket.AssignedTechnicianID = input.TechnicianID
+	if ticket.Status == "Ожидание" {
+		ticket.Status = "В работе"
+	}
+	ticket.UpdatedAt = time.Now()
+	if err := database.DB.Save(&ticket).Error; err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Не удалось сохранить назначение"})
+		return
+	}
+	database.DB.Preload("User").Preload("Hardware").Preload("AssignedTechnician").First(&ticket, ticket.ID)
+	c.JSON(http.StatusOK, ticket)
+}
+
+// ClaimTicket — техник сам берёт свободную заявку (не более одной на себя).
+func ClaimTicket(c *gin.Context) {
+	role, _ := c.Get("role")
+	if role != "Technician" {
+		c.JSON(http.StatusForbidden, gin.H{"error": "Только техник может взять заявку"})
+		return
+	}
+	userIDVal, _ := c.Get("userID")
+	userID := userIDVal.(uint)
+	ticketID := c.Param("id")
+
+	var ticket models.Ticket
+	if err := database.DB.First(&ticket, ticketID).Error; err != nil {
+		c.JSON(http.StatusNotFound, gin.H{"error": "Заявка не найдена"})
+		return
+	}
+
+	if ticket.Status == "Выполнено" {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "Нельзя взять выполненную заявку"})
+		return
+	}
+	if ticket.AssignedTechnicianID != nil {
+		c.JSON(http.StatusConflict, gin.H{"error": "Заявка уже закреплена за другим техником"})
+		return
+	}
+
+	var other int64
+	database.DB.Model(&models.Ticket{}).
+		Where("assigned_technician_id = ? AND id <> ?", userID, ticket.ID).
+		Count(&other)
+	if other > 0 {
+		c.JSON(http.StatusConflict, gin.H{"error": "У вас уже есть закреплённая заявка"})
+		return
+	}
+
+	ticket.AssignedTechnicianID = &userID
+	ticket.Status = "В работе"
+	ticket.UpdatedAt = time.Now()
+	if err := database.DB.Save(&ticket).Error; err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Не удалось закрепить заявку"})
+		return
+	}
+	database.DB.Preload("User").Preload("Hardware").Preload("AssignedTechnician").First(&ticket, ticket.ID)
+	c.JSON(http.StatusOK, ticket)
+}
+
+// GetMyTechnicianAssignment — текущая заявка, закреплённая за техником (для UI).
+func GetMyTechnicianAssignment(c *gin.Context) {
+	role, _ := c.Get("role")
+	if role != "Technician" {
+		c.JSON(http.StatusForbidden, gin.H{"error": "Доступно только технику"})
+		return
+	}
+	userIDVal, _ := c.Get("userID")
+	userID := userIDVal.(uint)
+
+	var ticket models.Ticket
+	err := database.DB.Preload("User").Preload("Hardware").Preload("AssignedTechnician").
+		Where("assigned_technician_id = ?", userID).
+		First(&ticket).Error
+	if err != nil {
+		if errors.Is(err, gorm.ErrRecordNotFound) {
+			c.JSON(http.StatusOK, gin.H{"ticket": nil})
+			return
+		}
+		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		return
+	}
+	c.JSON(http.StatusOK, gin.H{"ticket": ticket})
 }
 
 // UpdateTicketStatus - изменить статус заявки (Admin, Technician)
@@ -193,8 +326,12 @@ func UpdateTicketStatus(c *gin.Context) {
 	}
 
 	ticket.Status = input.Status
+	if input.Status == "Выполнено" {
+		ticket.AssignedTechnicianID = nil
+	}
 	database.DB.Save(&ticket)
 
+	database.DB.Preload("User").Preload("Hardware").Preload("AssignedTechnician").First(&ticket, ticket.ID)
 	c.JSON(http.StatusOK, ticket)
 }
 

@@ -5,6 +5,7 @@ export interface GetAllUsersParams {
   page?: number
   limit?: number
   search?: string
+  role?: User['role']
 }
 
 export const getAllUsers = async (

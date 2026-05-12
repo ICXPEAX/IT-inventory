@@ -73,9 +73,7 @@ const MyTickets: React.FC = () => {
         <div className="card empty-state">
           <FiAlertCircle className="empty-icon" />
           <p className="text-gray-500 mb-4">У вас пока нет заявок</p>
-          <Link to="/create-ticket" className="btn btn-primary">
-            Создать первую заявку
-          </Link>
+          <Link to="/create-ticket" className="btn btn-primary">Создать заявку</Link>
         </div>
       ) : (
         <div className="space-y-4">
@@ -99,6 +97,12 @@ const MyTickets: React.FC = () => {
                   <div className="inline-flex items-center px-3 py-1.5 bg-gray-100 rounded-lg text-sm">
                     <span className="text-gray-600 mr-2">Оборудование:</span>
                     <span className="font-medium">{ticket.hardware.inventory_number}</span>
+                  </div>
+                )}
+                {ticket.assigned_technician && (
+                  <div className="inline-flex items-center px-3 py-1.5 bg-blue-50 rounded-lg text-sm text-blue-900">
+                    <span className="text-blue-700 mr-2">Техник:</span>
+                    <span className="font-medium">{ticket.assigned_technician.login}</span>
                   </div>
                 )}
               </div>
@@ -171,6 +175,12 @@ const MyTickets: React.FC = () => {
                     </pre>
                   </div>
                 </>
+              )}
+              {selectedTicket.assigned_technician && (
+                <div>
+                  <p className="text-sm text-gray-600 mb-1">Закреплённый техник</p>
+                  <p className="text-gray-900">{selectedTicket.assigned_technician.login}</p>
+                </div>
               )}
             </div>
           </div>

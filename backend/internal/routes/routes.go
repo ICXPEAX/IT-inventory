@@ -60,10 +60,12 @@ func SetupRouter(cfg *config.Config) *gin.Engine {
 		adminTech := auth.Group("")
 		adminTech.Use(middleware.AdminOrTechnician())
 		{
-			// Просмотр всех заявок
+			// Просмотр всех заявок (статичные пути — до /tickets/:id)
 			adminTech.GET("/tickets", handlers.GetAllTickets)
 			adminTech.GET("/tickets/stats", handlers.GetTicketStats)
+			adminTech.GET("/tickets/my-assignment", handlers.GetMyTechnicianAssignment)
 			adminTech.GET("/tickets/:id", handlers.GetTicketByID)
+			adminTech.POST("/tickets/:id/claim", handlers.ClaimTicket)
 			adminTech.PUT("/tickets/:id/status", handlers.UpdateTicketStatus)
 			adminTech.PUT("/tickets/:id", handlers.UpdateTicket)
 
@@ -93,6 +95,7 @@ func SetupRouter(cfg *config.Config) *gin.Engine {
 			admin.DELETE("/users/:id", handlers.DeleteUser)
 
 			// Управление заявками
+			admin.PUT("/tickets/:id/technician", handlers.AssignTicketTechnician)
 			admin.DELETE("/tickets/:id", handlers.DeleteAnyTicket)
 
 			// Управление оборудованием

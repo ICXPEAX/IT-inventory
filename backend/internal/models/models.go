@@ -23,18 +23,20 @@ type User struct {
 
 // Ticket - Заявка
 type Ticket struct {
-	ID          uint           `gorm:"primaryKey" json:"id"`
-	UserID      uint           `gorm:"not null;index" json:"user_id"`
-	HardwareID  uint           `gorm:"not null;index" json:"hardware_id"`
-	Description string         `gorm:"type:text;not null" json:"description"`
-	Status      string         `gorm:"default:Ожидание" json:"status"` // Ожидание, В работе, Выполнено
-	CreatedAt   time.Time      `json:"created_at"`
-	UpdatedAt   time.Time      `json:"updated_at"`
-	DeletedAt   gorm.DeletedAt `gorm:"index" json:"-"`
+	ID                   uint           `gorm:"primaryKey" json:"id"`
+	UserID               uint           `gorm:"not null;index" json:"user_id"`
+	HardwareID           uint           `gorm:"not null;index" json:"hardware_id"`
+	Description          string         `gorm:"type:text;not null" json:"description"`
+	Status               string         `gorm:"default:Ожидание" json:"status"` // Ожидание, В работе, Выполнено
+	AssignedTechnicianID *uint          `gorm:"index;uniqueIndex:idx_ticket_one_per_technician" json:"assigned_technician_id,omitempty"`
+	CreatedAt            time.Time      `json:"created_at"`
+	UpdatedAt            time.Time      `json:"updated_at"`
+	DeletedAt            gorm.DeletedAt `gorm:"index" json:"-"`
 
 	// Связи
-	User     *User     `gorm:"foreignKey:UserID" json:"user,omitempty"`
-	Hardware *Hardware `gorm:"foreignKey:HardwareID" json:"hardware,omitempty"`
+	User                 *User     `gorm:"foreignKey:UserID" json:"user,omitempty"`
+	Hardware             *Hardware `gorm:"foreignKey:HardwareID" json:"hardware,omitempty"`
+	AssignedTechnician   *User     `gorm:"foreignKey:AssignedTechnicianID" json:"assigned_technician,omitempty"`
 }
 
 // Hardware - Технические средства (ПК)

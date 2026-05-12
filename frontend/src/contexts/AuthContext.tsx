@@ -6,6 +6,7 @@ interface AuthContextType {
   token: string | null
   isAuthenticated: boolean
   isAdmin: boolean
+  isTechnician: boolean
   isStaff: boolean
   login: (token: string, user: User) => void
   logout: () => void
@@ -75,6 +76,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
         token,
         isAuthenticated: !!token,
         isAdmin: user?.role === 'Admin',
+        isTechnician: user?.role === 'Technician',
         isStaff: user?.role === 'Admin' || user?.role === 'Technician',
         login,
         logout,

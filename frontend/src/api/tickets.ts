@@ -38,6 +38,26 @@ export const updateTicketStatus = async (id: number, status: string): Promise<Ti
   return response.data
 }
 
+export const assignTicketTechnician = async (
+  id: number,
+  technician_id: number | null
+): Promise<Ticket> => {
+  const response = await apiClient.put<Ticket>(`/admin/tickets/${id}/technician`, {
+    technician_id,
+  })
+  return response.data
+}
+
+export const claimTicket = async (id: number): Promise<Ticket> => {
+  const response = await apiClient.post<Ticket>(`/tickets/${id}/claim`)
+  return response.data
+}
+
+export const getMyTechnicianAssignment = async (): Promise<Ticket | null> => {
+  const response = await apiClient.get<{ ticket: Ticket | null }>('/tickets/my-assignment')
+  return response.data.ticket ?? null
+}
+
 // Admin-only endpoint (useful from admin UI)
 export const deleteAnyTicket = async (id: number): Promise<{ message: string }> => {
   const response = await apiClient.delete(`/admin/tickets/${id}`)

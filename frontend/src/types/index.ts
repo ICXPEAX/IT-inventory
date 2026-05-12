@@ -37,10 +37,12 @@ export interface Ticket {
   hardware_id: number
   description: string
   status: 'Ожидание' | 'В работе' | 'Выполнено'
+  assigned_technician_id?: number | null
   created_at: string
   updated_at: string
   user?: User
   hardware?: Hardware
+  assigned_technician?: User | null
 }
 
 export interface LoginRequest {

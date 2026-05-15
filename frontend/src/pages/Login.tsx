@@ -126,26 +126,8 @@ const Login: React.FC = () => {
             </button>
           </form>
 
-          <p className="text-center mt-6 text-gray-600">
-            Нет аккаунта?{' '}
-            <Link to="/register" className="text-blue-600 hover:text-blue-700 font-medium">
-              Зарегистрироваться
-            </Link>
-          </p>
 
-          <div className="mt-8 pt-6 border-t border-gray-200">
-            <p className="text-sm text-gray-500 mb-3 font-medium">Демо доступ:</p>
-            <div className="space-y-2 text-sm">
-              <div className="flex justify-between text-gray-600">
-                <span>Админ:</span>
-                <span className="font-mono">Администратор Системы / admin123</span>
-              </div>
-              <div className="flex justify-between text-gray-600">
-                <span>Пользователь:</span>
-                <span className="font-mono">Иванов Иван Иванович / user123</span>
-              </div>
-            </div>
-          </div>
+        
         </div>
       </div>
     </div>
